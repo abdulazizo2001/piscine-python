@@ -12,6 +12,6 @@ def clean_list(shopping_list):
 
     
     if not any('milk' in s for s in cleaned_list):
-        cleaned_list.append(f"{len(cleaned_list)+1}/ Milk")  # index suivant
+        cleaned_list.append(f"{len(cleaned_list)+1}/ milk")  
 
     return cleaned_list
