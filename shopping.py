@@ -11,7 +11,7 @@ def clean_list(shopping_list):
         cleaned_list.append(item)
 
     
-    if not any('milk' in s for s in cleaned_list):
-        cleaned_list.append(f"{len(cleaned_list)+1}/ milk")  
+    if not any('Milk' in s for s in cleaned_list):
+        cleaned_list.append(f"{len(cleaned_list)+1}/ Milk")  
 
     return cleaned_list
