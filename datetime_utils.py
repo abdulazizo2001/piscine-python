@@ -5,3 +5,4 @@ def parse_time(time_str: str) -> dt.datetime:
 
 def format_date(date: dt.date) -> str:
     return date.strftime("%A %d %B %Y")
+    
