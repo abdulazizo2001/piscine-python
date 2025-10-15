@@ -1,11 +1,11 @@
 def create_recipe_v2(title: str, persons: int, *ingredients: str, **tags: dict) -> dict:
     # Vérifications
     if len(title) > 50:
-        raise ValueError("Le titre est trop long (50 caractères max).")
+        raise ValueError("title is too long")
     if persons <= 0 or persons > 50:
-        raise ValueError("Le nombre de personnes doit être entre 1 et 50.")
+        raise ValueError("invalid persons number")
     if not ingredients:
-        raise ValueError("La liste des ingrédients ne peut pas être vide.")
+        raise ValueError("this recipe has no ingredients")
 
     # Création du dictionnaire
     return {
