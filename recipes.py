@@ -1,20 +1,28 @@
-# recipes.py
-
-def create_recipe_v2(title, persons, *ingredients, **tags):
-    # Vérifications
-    if not isinstance(title, str) or len(title) > 50:
-        raise ValueError("title is too long")
-    if not isinstance(persons, int) or persons <= 0 or persons > 20:
-        raise ValueError("invalid persons number")
+def create_recipe(name, persons, ingredients):
+    if len(name) > 150:
+        raise ValueError("Title is too long")
+    if persons <= 0 or persons > 50:
+        raise ValueError("Invalid persons number")
     if not ingredients:
-        raise ValueError("this recipe has no ingredients")
+        raise ValueError("This recipe has no ingredients")
 
-    # Construction du dictionnaire
-    recipe = {
+    return {
+        'title': name,
+        'persons': persons,
+        'ingredients': ingredients
+    }
+
+#version 2
+def create_recipe_v2(title: str, persons: int, *ingredients: str, **tags) -> dict:
+    if len(title) > 150:
+        raise ValueError("Title is too long")
+    if persons <= 0 or persons > 50:
+        raise ValueError("Invalid persons number")
+    if not ingredients:
+        raise ValueError("This recipe has no ingredients")
+    return {
         'title': title,
         'persons': persons,
         'ingredients': ingredients,
         'tags': tags
-    }
-
-    return recipe
+    } 
