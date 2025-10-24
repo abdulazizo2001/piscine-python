@@ -1,64 +1,37 @@
 import argparse
-import json
-from datetime import datetime, timedelta
-import locale
-
-# Locale pour avoir les jours en anglais
-try:
-    locale.setlocale(locale.LC_TIME, "en_US.UTF-8")
-except locale.Error:
-    locale.setlocale(locale.LC_TIME, "C")
-
-def read_recipes(filename="recipes_data.json"):
-    """Charge les recettes depuis le fichier JSON"""
-    with open(filename, "r", encoding="utf-8") as f:
-        return json.load(f)
-
-def filter_recipes(recipes, max_persons):
-    """Garde uniquement les recettes pour ≤ max_persons"""
-    return [r for r in recipes if r["persons"] <= max_persons]
-
-def create_menu(recipes, start_date):
-    """Crée le menu avec les dates et titres de recettes"""
-    lines = []
-    for i, recipe in enumerate(recipes):
-        date = start_date + timedelta(days=i)
-        date_str = date.strftime("%A %d %B %Y")
-        lines.append(f"{date_str}: {recipe['title']}")
-    return "\n".join(lines)
-
-def write_menu_to_file(menu_text, filename="menu.txt"):
-    """Écrit le menu dans menu.txt"""
-    with open(filename, "w", encoding="utf-8") as f:
-        f.write(menu_text)
+from read_recipes import read_recipes
+from filter_recipes import filter_by_max_persons
+from sort_list import sort_recipes_by_title
+from datetime_utils import parse_date, format_date_with_day
+from menu import write_menu
 
 def main():
-    parser = argparse.ArgumentParser(description="Outil CLI pour générer un menu de recettes")
-    parser.add_argument("--start", "-s", required=True, help="Date de début (JJ/MM/AAAA)")
-    parser.add_argument(
-        "--max-persons", "-m",
-        type=int,
-        default=4,
-        help="Nombre max de personnes (défaut = 4)"
-    )
+    # 1. Parse arguments
+    parser = argparse.ArgumentParser(description="Generate a menu from recipes.")
+    parser.add_argument("-s", "--start", required=True, help="Start date in DD/MM/YYYY format")
+    parser.add_argument("-p", "--max-persons", type=int, default=4, help="Maximum number of persons (default: 4)")
     args = parser.parse_args()
 
-    # Vérification du format de date
-    try:
-        start_date = datetime.strptime(args.start, "%d/%m/%Y")
-    except ValueError:
-        print("⚠️ Format de date invalide. Utilisez JJ/MM/AAAA (ex: 15/06/2022)")
-        return
+    # 2. Load recipes
+    recipes = read_recipes("recipes_data.json")
 
-    # Lecture et traitement des recettes
-    recipes = read_recipes()
-    recipes = filter_recipes(recipes, args.max_persons)
+    # 3. Filter recipes
+    filtered = filter_by_max_persons(recipes, args.max_persons)
 
-    # Création et écriture du menu
-    menu_text = create_menu(recipes, start_date)
-    write_menu_to_file(menu_text)
+    # 4. Sort recipes
+    sorted_recipes = sort_recipes_by_title(filtered)
 
-    print("✅ Menu généré dans menu.txt")
+    # 5. Format menu
+    start_date = parse_date(args.start)
+    menu_lines = []
+    for i, recipe in enumerate(sorted_recipes):
+        current_date = start_date + timedelta(days=i)
+        formatted_date = format_date_with_day(current_date)
+        menu_lines.append(f"{formatted_date}: {recipe['title']}")
+
+    # 6. Write to menu.txt
+    write_menu("menu.txt", menu_lines)
 
 if __name__ == "__main__":
+    from datetime import timedelta
     main()
