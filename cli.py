@@ -49,7 +49,7 @@ def main():
     # Lecture et traitement des recettes
     recipes = read_recipes()
     recipes = filter_recipes(recipes, args.max_persons)
-    recipes = sorted(recipes, key=lambda r: r["title"].lower())  # Tri alphabétique
+    # recipes = sorted(recipes, key=lambda r: r["title"].lower())  # <--- CORRECTION: Supprimez ou commentez cette ligne
 
     # Création et écriture du menu
     menu_text = create_menu(recipes, start_date)
