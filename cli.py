@@ -23,10 +23,7 @@ def main():
     menu_lines = []
     for i, recipe in enumerate(filtered):
         current_date = start_date + timedelta(days=i)
-        formatted_date = format_date_with_day(current_date)
-        menu_lines.append(f"{formatted_date}: {recipe['title']}")
-
-    # 5. Write to file
+        
     write_menu("menu.txt", menu_lines)
 
 if __name__ == "__main__":
