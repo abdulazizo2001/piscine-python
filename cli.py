@@ -33,5 +33,15 @@ def main():
     # 6. Write to file
     write_menu("menu.txt", menu_lines)
 
+def sort_recipes_by_title(recipes):
+    sorted_recipes = sorted(recipes, key=lambda x: x['title'].lower())
+    print("Sorted Recipes:", [recipe['title'] for recipe in sorted_recipes])  # Debug print
+    return sorted_recipes
+
+def format_date_with_day(date):
+    formatted_date = date.strftime("%A %d %B %Y")
+    print("Formatted Date:", formatted_date)  # Debug print
+    return formatted_date
+
 if __name__ == "__main__":
     main()
