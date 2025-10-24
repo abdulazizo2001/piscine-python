@@ -35,8 +35,12 @@ def write_menu_to_file(menu_text, filename="menu.txt"):
 def main():
     parser = argparse.ArgumentParser(description="Outil CLI pour générer un menu de recettes")
     parser.add_argument("--start", "-s", required=True, help="Date de début (JJ/MM/AAAA)")
-    parser.add_argument("--max-persons", "-p", type=int, default=8,
-                        help="Nombre max de personnes (défaut 8)")
+    parser.add_argument(
+        "--max-persons", "-m",
+        type=int,
+        default=4,
+        help="Nombre max de personnes (défaut = 4)"
+    )
     args = parser.parse_args()
 
     # Vérification du format de date
@@ -49,7 +53,6 @@ def main():
     # Lecture et traitement des recettes
     recipes = read_recipes()
     recipes = filter_recipes(recipes, args.max_persons)
-    # recipes = sorted(recipes, key=lambda r: r["title"].lower())  # <--- CORRECTION: Supprimez ou commentez cette ligne
 
     # Création et écriture du menu
     menu_text = create_menu(recipes, start_date)
