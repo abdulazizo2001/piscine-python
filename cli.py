@@ -18,13 +18,10 @@ def main():
     # 3. Filter recipes
     filtered = filter_by_max_persons(recipes, args.max_persons)
 
-    # 4. Sort recipes
-    sorted_recipes = filtered
-
     # 5. Format menu
     start_date = parse_date(args.start)
     menu_lines = []
-    for i, recipe in enumerate(sorted_recipes):
+    for i, recipe in enumerate(filtered):
         current_date = start_date + timedelta(days=i)
         formatted_date = format_date_with_day(current_date)
         menu_lines.append(f"{formatted_date}: {recipe['title']}")
