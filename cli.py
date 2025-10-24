@@ -19,7 +19,7 @@ def main():
     filtered = filter_by_max_persons(recipes, args.max_persons)
 
     # 4. Sort recipes
-    sorted_recipes = sort_recipes_by_title(filtered)
+    sorted_recipes = filtered
 
     # 5. Format menu
     start_date = parse_date(args.start)
