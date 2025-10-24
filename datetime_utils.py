@@ -1,3 +1,5 @@
+import locale
+locale.setlocale(locale.LC_TIME, "en_US.UTF-8")
 from datetime import datetime
 
 def parse_date(date_str):
