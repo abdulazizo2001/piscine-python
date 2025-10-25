@@ -15,7 +15,12 @@ class Simulator:
 
         for attacker in attacker_ships:
             if attacker.is_alive:
-                alive_defenders = [ship for ship in defender_ships if ship.is_alive]
-                if alive_defenders:
+                while True:
+                    alive_defenders = [ship for ship in defender_ships if ship.is_alive]
+                    if not alive_defenders:
+                        break
                     target = random.choice(alive_defenders)
                     Simulator._duel_fight(attacker, target)
+                    # Si l'attaquant meurt, il ne peut plus continuer
+                    if not attacker.is_alive:
+                        break
