@@ -12,9 +12,6 @@ class Spaceship:
         Réduit la défense du vaisseau du montant donné. La défense ne peut pas descendre en dessous de zéro.
         Si la défense atteint zéro, le vaisseau est considéré comme détruit (is_alive devient False).
         Lève une exception si les dégâts sont négatifs.
-
-        :param damage: (int) quantité de dégâts à infliger
-        :raises ValueError: si damage est négatif
         """
         if damage < 0:
             raise ValueError("Damage cannot be negative")
@@ -22,6 +19,16 @@ class Spaceship:
         self.defense = max(0, self.defense - damage)
         if self.defense == 0:
             self.is_alive = False
+
+    def fire_on(self, target):
+        """
+        Tire sur un autre vaisseau spatial.
+
+        Inflige des dégâts égaux à la valeur d'attaque de ce vaisseau au vaisseau cible.
+
+        :param target: (Spaceship) le vaisseau à attaquer
+        """
+        target.take_damages(self.attack)
 
 
 class Battleship(Spaceship):
