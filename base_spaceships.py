@@ -1,51 +1,41 @@
-from base_spaceships import Fighter, Battleship, Spaceship
+class Spaceship:
+    is_alive = True  # Attribut de classe
 
-class Interceptor(Fighter):
-    """Vaisseau Interceptor : hérite de Fighter, attaque 180, défense 1000. Double attaque contre les Fighters."""
+    def __init__(self, attack=0, defense=0):
+        self.attack = attack
+        self.defense = defense
 
-    def __init__(self):
-        super().__init__(attack=180, defense=1000)
+    def take_damages(self, damage):
+        """
+        Applique des dégâts au vaisseau.
 
-    def fire_on(self, target):
-        damage = self.attack * 2 if isinstance(target, Fighter) else self.attack
-        target.take_damages(damage)
+        Réduit la défense du vaisseau du montant donné. La défense ne peut pas descendre en dessous de zéro.
+        Si la défense atteint zéro, le vaisseau est considéré comme détruit (is_alive devient False).
+        Lève une exception si les dégâts sont négatifs.
+        """
+        if damage < 0:
+            raise ValueError("Damage cannot be negative")
 
-
-class Bomber(Fighter):
-    """Vaisseau Bomber : hérite de Fighter, attaque 150, défense 2000. Double attaque contre les Battleships."""
-
-    def __init__(self):
-        super().__init__(attack=150, defense=2000)
-
-    def fire_on(self, target):
-        damage = self.attack * 2 if isinstance(target, Battleship) else self.attack
-        target.take_damages(damage)
-
-
-class Cruiser(Battleship):
-    """Vaisseau Cruiser : hérite de Battleship, attaque 800, défense 3000."""
-
-    def __init__(self):
-        super().__init__(attack=800, defense=3000)
-
-
-class Frigate(Battleship):
-    """Vaisseau Frigate : hérite de Battleship, attaque 500, défense 2500. Double attaque contre les Fighters."""
-
-    def __init__(self):
-        super().__init__(attack=500, defense=2500)
+        self.defense = max(0, self.defense - damage)
+        if self.defense == 0:
+            self.is_alive = False
 
     def fire_on(self, target):
-        damage = self.attack * 2 if isinstance(target, Fighter) else self.attack
-        target.take_damages(damage)
+        """
+        Tire sur un autre vaisseau spatial.
+
+        Inflige des dégâts égaux à la valeur d'attaque de ce vaisseau au vaisseau cible.
+
+        :param target: (Spaceship) le vaisseau à attaquer
+        """
+        target.take_damages(self.attack)
 
 
-class Destroyer(Battleship):
-    """Vaisseau Destroyer : hérite de Battleship, attaque 650, défense 5000. Double attaque contre les Battleships."""
+class Battleship(Spaceship):
+    """Un vaisseau de type Battleship, hérite de Spaceship sans modification supplémentaire."""
+    pass
 
-    def __init__(self):
-        super().__init__(attack=650, defense=5000)
 
-    def fire_on(self, target):
-        damage = self.attack * 2 if isinstance(target, Battleship) else self.attack
-        target.take_damages(damage)
+class Fighter(Spaceship):
+    """Un vaisseau de type Fighter, hérite de Spaceship sans modification supplémentaire."""
+    pass
