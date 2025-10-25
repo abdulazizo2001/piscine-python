@@ -22,3 +22,13 @@ class Spaceship:
         self.defense = max(0, self.defense - damage)
         if self.defense == 0:
             self.is_alive = False
+
+
+class Battleship(Spaceship):
+    """Un vaisseau de type Battleship, hérite de Spaceship sans modification supplémentaire."""
+    pass
+
+
+class Fighter(Spaceship):
+    """Un vaisseau de type Fighter, hérite de Spaceship sans modification supplémentaire."""
+    pass
