@@ -1,4 +1,3 @@
-
 from base_spaceships import Fighter, Battleship, Spaceship
 
 class Interceptor(Fighter):
