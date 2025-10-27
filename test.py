@@ -1,6 +1,7 @@
-from ship_types import ShipType
+from base_spaceships import Spaceship
+from spaceships import Interceptor, Frigate, Bomber, Destroyer, Cruiser
 
 if __name__ == '__main__':
-    print(ShipType.CRUISER)
-    print(ShipType.CRUISER.name)
-    print(ShipType.CRUISER.value)
+    print(Interceptor.requirements.metal)
+    print(Bomber.requirements.crystal)
+    print(Cruiser.requirements.metal)

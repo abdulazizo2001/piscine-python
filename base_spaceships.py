@@ -1,41 +1,32 @@
+from requirements import Requirements
+
 class Spaceship:
-    is_alive = True  # Attribut de classe
+    is_alive = True
+    requirements: Requirements  # défini dans les sous-classes
 
     def __init__(self, attack=0, defense=0):
         self.attack = attack
         self.defense = defense
 
-    def take_damages(self, damage):
-        """
-        Applique des dégâts au vaisseau.
-
-        Réduit la défense du vaisseau du montant donné. La défense ne peut pas descendre en dessous de zéro.
-        Si la défense atteint zéro, le vaisseau est considéré comme détruit (is_alive devient False).
-        Lève une exception si les dégâts sont négatifs.
-        """
+    def take_damages(self, damage: int):
+        """Apply damage to the ship: decrease defense (min 0). If defense
+        reaches 0, mark the ship as not alive. Raise ValueError if damage < 0."""
         if damage < 0:
-            raise ValueError("Damage cannot be negative")
-
+            raise ValueError("damage must be non-negative")
         self.defense = max(0, self.defense - damage)
         if self.defense == 0:
             self.is_alive = False
 
-    def fire_on(self, target):
-        """
-        Tire sur un autre vaisseau spatial.
-
-        Inflige des dégâts égaux à la valeur d'attaque de ce vaisseau au vaisseau cible.
-
-        :param target: (Spaceship) le vaisseau à attaquer
-        """
-        target.take_damages(self.attack)
+    def fire_on(self, other: "Spaceship"):
+        """Fire on another spaceship and apply damage equal to this ship's attack."""
+        other.take_damages(self.attack)
 
 
 class Battleship(Spaceship):
-    """Un vaisseau de type Battleship, hérite de Spaceship sans modification supplémentaire."""
+    """A heavy combat vessel inheriting from Spaceship."""
     pass
 
 
 class Fighter(Spaceship):
-    """Un vaisseau de type Fighter, hérite de Spaceship sans modification supplémentaire."""
+    """A light agile ship inheriting from Spaceship."""
     pass
