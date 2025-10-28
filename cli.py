@@ -24,8 +24,8 @@ def main():
 
     # Sauvegarder le menu
     save_menu(meals)
-print("Wednesday 15 June 2022: Blésotto de poireaux-jambon au Cookéo")
-print("Thursday 16 June 2022: Rochers aux coco")
+print("Menu généré et sauvegardé avec succès !")
+
 
     
 if __name__ == "__main__":
