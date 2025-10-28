@@ -3,7 +3,6 @@ import pickle
 from abc import ABC, abstractmethod
 from dock import SpaceDock
 
-# Abstract base class
 class SpaceDockRepository(ABC):
     @abstractmethod
     def save(self, dock: SpaceDock) -> None:
@@ -13,7 +12,6 @@ class SpaceDockRepository(ABC):
     def load(self) -> SpaceDock:
         pass
 
-# File-based implementation
 class SpaceDockFileRepository(SpaceDockRepository):
     def __init__(self, filename: str):
         self.filename = filename
@@ -29,7 +27,6 @@ class SpaceDockFileRepository(SpaceDockRepository):
         else:
             return SpaceDock()
 
-# In-memory implementation
 class SpaceDockInMemoryRepository(SpaceDockRepository):
     _dock: SpaceDock = None
 
