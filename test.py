@@ -1,12 +1,20 @@
-import os
-from app import init_dock_repository
+import random
+
+from battle_simulator import Simulator
+from spaceships import Interceptor, Frigate, Bomber, Destroyer
 
 if __name__ == '__main__':
-    os.environ['DOCK_REPOSITORY'] = 'in_memory'
-    print(type(init_dock_repository()))  # OK
+    random.seed(100)
 
-    os.environ['DOCK_REPOSITORY'] = 'incorrect'
-    try:
-        init_dock_repository()
-    except ValueError as e:
-        print("Caught expected exception:", e)
+    attackers = [Interceptor(), Interceptor(), Frigate()]
+    defenders = [Bomber(), Interceptor(), Destroyer()]
+
+    simulator = Simulator()
+
+    simulator._simulate_fight(attackers, defenders)
+    print(attackers[0].is_alive)
+    print(attackers[1].is_alive)
+    print(attackers[2].is_alive)
+    print(defenders[0].is_alive)
+    print(defenders[1].is_alive)
+    print(defenders[2].is_alive)

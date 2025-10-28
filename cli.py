@@ -24,9 +24,7 @@ def main():
 
     # Sauvegarder le menu
     save_menu(meals)
-print("Menu généré et sauvegardé avec succès !")
 
-
-    
+# Le bloc principal doit être **en dehors** de la fonction main
 if __name__ == "__main__":
     main()
