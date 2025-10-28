@@ -6,7 +6,7 @@ from dock_repositories import SpaceDockFileRepository, SpaceDockInMemoryReposito
 from dock import SpaceDock
 from space_yard import SpaceYard
 from exceptions import ResourceError
-from spaceships_lib import Interceptor, Bomber, Cruiser, Frigate, Destroyer
+from spaceships import Interceptor, Bomber, Cruiser, Frigate, Destroyer
 
 app = FastAPI()
 
