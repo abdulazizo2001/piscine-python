@@ -1,97 +1,39 @@
-from fastapi import FastAPI, HTTPException, status
-from pydantic import BaseModel
-import os
+from base_spaceships import Spaceship, Fighter, Battleship
+from requirements import Requirements
 
-from dock_repositories import SpaceDockFileRepository, SpaceDockInMemoryRepository
-from dock import SpaceDock
-from space_yard import SpaceYard
-from exceptions import ResourceError
+class BattleshipKiller:
+    def fire_on(self, other: Spaceship):
+        damage = self.attack * 2 if isinstance(other, Battleship) else self.attack
+        other.take_damages(damage)
+        return other
 
-app = FastAPI()
+class FighterKiller:
+    def fire_on(self, other: Spaceship):
+        damage = self.attack * 2 if isinstance(other, Fighter) else self.attack
+        other.take_damages(damage)
+        return other
 
-# ===============================
-# Initialisation du dépôt
-# ===============================
-def init_dock_repository():
-    repo_type = os.getenv("DOCK_REPOSITORY", "file").lower()
-    if repo_type == "file":
-        return SpaceDockFileRepository("fleets.pickle")
-    elif repo_type == "in_memory":
-        return SpaceDockInMemoryRepository()
-    else:
-        raise ValueError(f"Repository {repo_type} does not exist")
+class Interceptor(FighterKiller, Fighter):
+    requirements = Requirements(1000, 200)
+    def __init__(self):
+        super().__init__(attack=180, defense=1000)
 
-REPO = init_dock_repository()
+class Bomber(BattleshipKiller, Fighter):
+    requirements = Requirements(2500, 400)
+    def __init__(self):
+        super().__init__(attack=150, defense=2000)
 
-# ===============================
-# Modèle de requête POST /ship
-# ===============================
-class BuildShipsRequest(BaseModel):
-    metal_stock: int
-    crystal_stock: int
-    fleet_name: str
-    quantity: int
-    ship_name: str
+class Cruiser(Battleship):
+    requirements = Requirements(25000, 10000)
+    def __init__(self):
+        super().__init__(attack=800, defense=3000)
 
-# ===============================
-# Fonction utilitaire pour récupérer la classe de navire
-# ===============================
-SHIP_TYPES = {
-    "interceptor": Interceptor,
-    "bomber": Bomber,
-    "cruiser": Cruiser,
-    "frigate": Frigate,
-    "destroyer": Destroyer,
-}
+class Frigate(FighterKiller, Battleship):
+    requirements = Requirements(10000, 10000)
+    def __init__(self):
+        super().__init__(attack=500, defense=2500)
 
-def get_ship_class_by_name(name: str):
-    ship_name = name.lower()
-    if ship_name in SHIP_TYPES:
-        return SHIP_TYPES[ship_name]
-    raise ValueError(f"Unknown ship type: {name}")
-
-# ===============================
-# Route GET /ship/fleet/{fleet_name}
-# ===============================
-@app.get("/ship/fleet/{fleet_name}", status_code=status.HTTP_200_OK)
-def get_fleet_report(fleet_name: str):
-    dock: SpaceDock = REPO.load()
-    fleet = dock[fleet_name]  # crée si n'existe pas
-    return fleet.get_report()
-
-# ===============================
-# Route POST /ship
-# ===============================
-@app.post("/ship", status_code=status.HTTP_201_CREATED)
-def build_ships(req: BuildShipsRequest):
-    dock: SpaceDock = REPO.load()
-
-    # Récupérer la classe du navire
-    try:
-        ship_cls = get_ship_class_by_name(req.ship_name)
-    except ValueError:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Unknown ship type: {req.ship_name}",
-        )
-
-    yard = SpaceYard(dock)
-
-    # Construire les navires
-    try:
-        yard.build_ship(
-            fleet_name=req.fleet_name,
-            ship_class=ship_cls,
-            quantity=req.quantity,
-            available_metal=req.metal_stock,
-            available_crystal=req.crystal_stock,
-        )
-    except ResourceError as e:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=str(e)
-        )
-
-    # Sauvegarder uniquement si tout a réussi
-    REPO.save(dock)
-    return None
+class Destroyer(BattleshipKiller, Battleship):
+    requirements = Requirements(35000, 20000)
+    def __init__(self):
+        super().__init__(attack=650, defense=5000)
