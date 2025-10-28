@@ -1,8 +1,6 @@
-# read_recipes.py
-
 import json
 
-def get_recipes(file_name):
-    with open(file_name, encoding='utf-8') as f:
-        data = json.load(f)
-    return data
+def read_recipes(filename="recipes_data.json"):
+    """Lit le fichier JSON contenant les recettes"""
+    with open(filename, "r", encoding="utf-8") as f:
+        return json.load(f)

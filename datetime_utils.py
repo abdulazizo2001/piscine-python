@@ -1,7 +1,5 @@
-import datetime as dt
+from datetime import datetime
 
-def parse_time(time_str: str) -> dt.datetime:
-    return dt.datetime.strptime(time_str, "%d/%m/%Y")
-
-def format_date(date: dt.date) -> str:
-    return date.strftime("%A %d %B %Y")
+def parse_date(date_str: str):
+    """Convertit une date JJ/MM/AAAA en objet datetime.date"""
+    return datetime.strptime(date_str, "%d/%m/%Y").date()
