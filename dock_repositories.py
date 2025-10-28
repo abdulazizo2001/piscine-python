@@ -1,21 +1,40 @@
 import os
 import pickle
+from abc import ABC, abstractmethod
 from dock import SpaceDock
 
-class SpaceDockFileRepository:
+# Abstract base class
+class SpaceDockRepository(ABC):
+    @abstractmethod
+    def save(self, dock: SpaceDock) -> None:
+        pass
+
+    @abstractmethod
+    def load(self) -> SpaceDock:
+        pass
+
+# File-based implementation
+class SpaceDockFileRepository(SpaceDockRepository):
     def __init__(self, filename: str):
-        self.filename = filename  # nom du fichier pickle pour sauvegarde/chargement
+        self.filename = filename
 
     def save(self, dock: SpaceDock) -> None:
-        """Sérialise l'objet SpaceDock dans le fichier pickle"""
         with open(self.filename, 'wb') as f:
             pickle.dump(dock, f)
 
     def load(self) -> SpaceDock:
-        """Charge l'objet SpaceDock depuis le fichier pickle si existant, sinon retourne un nouveau dock"""
         if os.path.exists(self.filename):
             with open(self.filename, 'rb') as f:
-                dock = pickle.load(f)
-            return dock
+                return pickle.load(f)
         else:
             return SpaceDock()
+
+# In-memory implementation
+class SpaceDockInMemoryRepository(SpaceDockRepository):
+    _dock: SpaceDock = None
+
+    def save(self, dock: SpaceDock) -> None:
+        self._dock = dock
+
+    def load(self) -> SpaceDock:
+        return self._dock
