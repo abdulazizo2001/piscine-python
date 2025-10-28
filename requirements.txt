@@ -1,2 +1,22 @@
-fastapi==0.78.0
-uvicorn==0.18.2
+# requirements.txt
+
+# FastAPI framework
+fastapi==0.95.2
+
+# ASGI server pour exécuter FastAPI
+uvicorn==0.22.0
+
+# Starlette, le cœur de FastAPI
+starlette==0.27.0
+
+# Bibliothèque HTTP utilisée par TestClient
+httpx==0.24.1
+
+# Gestion des tâches asynchrones
+anyio<4
+
+# Pour faire des requêtes depuis TestClient
+requests==2.32.0
+
+# Validation des modèles
+pydantic==2.5.1
