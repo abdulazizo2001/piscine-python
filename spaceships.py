@@ -1,39 +1,35 @@
-# test_spaceships.py
-import pytest
-from spaceships import Interceptor, Bomber, Cruiser, Frigate, Destroyer
-from base_spaceships import Fighter, Battleship
+from base_spaceships import Spaceship, Fighter, Battleship
 
-def test_interceptor_bonus_vs_fighter():
-    interceptor = Interceptor()
-    enemy = Fighter(attack=50, defense=500)
-    interceptor.fire_on(enemy)
-    # bonus vs Fighter => dégâts doublés
-    assert enemy.defense == 500 - interceptor.attack * 2
+# Bonus vs types
+class BattleshipKiller:
+    def fire_on(self, other: Spaceship):
+        damage = self.attack * 2 if isinstance(other, Battleship) else self.attack
+        other.take_damages(damage)
+        return other
 
-def test_bomber_bonus_vs_battleship():
-    bomber = Bomber()
-    enemy = Battleship(attack=100, defense=1000)
-    bomber.fire_on(enemy)
-    # bonus vs Battleship => dégâts doublés
-    assert enemy.defense == 1000 - bomber.attack * 2
+class FighterKiller:
+    def fire_on(self, other: Spaceship):
+        damage = self.attack * 2 if isinstance(other, Fighter) else self.attack
+        other.take_damages(damage)
+        return other
 
-def test_cruiser_normal_attack():
-    cruiser = Cruiser()
-    enemy = Battleship(attack=100, defense=1000)
-    cruiser.fire_on(enemy)
-    # pas de bonus => dégâts normaux
-    assert enemy.defense == 1000 - cruiser.attack
+# ======= Classes de vaisseaux =======
+class Interceptor(FighterKiller, Fighter):
+    def __init__(self):
+        super().__init__(attack=180, defense=1000)
 
-def test_frigate_bonus_vs_fighter():
-    frigate = Frigate()
-    enemy = Fighter(attack=100, defense=500)
-    frigate.fire_on(enemy)
-    # bonus vs Fighter => dégâts doublés
-    assert enemy.defense == 500 - frigate.attack * 2
+class Bomber(BattleshipKiller, Fighter):
+    def __init__(self):
+        super().__init__(attack=150, defense=2000)
 
-def test_destroyer_bonus_vs_battleship():
-    destroyer = Destroyer()
-    enemy = Battleship(attack=100, defense=2000)
-    destroyer.fire_on(enemy)
-    # bonus vs Battleship => dégâts doublés
-    assert enemy.defense == 2000 - destroyer.attack * 2
+class Cruiser(Battleship):
+    def __init__(self):
+        super().__init__(attack=800, defense=3000)
+
+class Frigate(FighterKiller, Battleship):
+    def __init__(self):
+        super().__init__(attack=500, defense=2500)
+
+class Destroyer(BattleshipKiller, Battleship):
+    def __init__(self):
+        super().__init__(attack=650, defense=5000)
