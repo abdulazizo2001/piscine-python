@@ -18,21 +18,21 @@ class SpaceYard:
         if quantity <= 0:
             return
 
-        # Récupération des besoins en ressources
+        # Get resource requirements
         req = ship_class.requirements
         metal_needed = req.metal * quantity
         crystal_needed = req.crystal * quantity
 
-        # Nom du vaisseau au pluriel si nécessaire
+        # Format ship label (plural if needed)
         ship_label = ship_class.__name__ + ("s" if quantity != 1 else "")
 
-        # Vérification des ressources disponibles
+        # Check available resources
         if available_metal < metal_needed:
-            raise ResourceError(f"Pas assez de métal pour construire {quantity} {ship_label}")
+            raise ResourceError(f"Not enough metal to build {quantity} {ship_label}")
         if available_crystal < crystal_needed:
-            raise ResourceError(f"Pas assez de cristal pour construire {quantity} {ship_label}")
+            raise ResourceError(f"Not enough crystal to build {quantity} {ship_label}")
 
-        # Ajout des vaisseaux à la flotte
+        # Add ships to the fleet
         fleet = self.dock[fleet_name]
         for _ in range(quantity):
             fleet.ships.append(ship_class())
