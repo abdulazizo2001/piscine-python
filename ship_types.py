@@ -1,15 +1,15 @@
-from enum import Enum
+from spaceships import Interceptor, Bomber, Cruiser, Frigate, Destroyer
 
-class ShipType(Enum):
-    INTERCEPTOR = "Interceptor"
-    BOMBER = "Bomber"
-    CRUISER = "Cruiser"
-    FRIGATE = "Frigate"
-    DESTROYER = "Destroyer"
+SHIP_TYPES = {
+    "interceptor": Interceptor,
+    "bomber": Bomber,
+    "cruiser": Cruiser,
+    "frigate": Frigate,
+    "destroyer": Destroyer,
+}
 
-def get_ship_class_by_name(name: str) -> ShipType:
-    try:
-        normalized = name.strip().upper()
-        return ShipType[normalized]
-    except KeyError:
-        raise ValueError(f"Unknown ship type: {name}")
+def get_ship_class_by_name(name: str):
+    ship_name = name.lower()
+    if ship_name in SHIP_TYPES:
+        return SHIP_TYPES[ship_name]
+    raise ValueError(f"Unknown ship type: {name}")
