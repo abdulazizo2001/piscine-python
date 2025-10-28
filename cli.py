@@ -1,35 +1,26 @@
 import argparse
-import datetime_utils
-import read_recipes
-import sort_list
-import filter_recipes
-import menu
+from datetime_utils import parse_time
+from read_recipes import get_recipes
+from sort_list import sort_recipes
+from filter_recipes import filter_recipes
+from menu import build_menu, save_menu
 
 def main():
-    parser = argparse.ArgumentParser(description="Génère un menu à partir de recettes.")
-    parser.add_argument('--start', '-s', required=True, help="Date de début au format jj/mm/aaaa")
-    parser.add_argument('--max-persons', '-p', type=int, default=4, help="Nombre maximum de personnes (défaut: 4)")
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--start", "-s", required=True)
+    parser.add_argument("--max-persons", "-p", type=int, default=4)
     args = parser.parse_args()
 
-    # 1. Convertir la date
-    start_date = datetime_utils.parse_date(args.start)
+    recipes = get_recipes("recipes_data.json")
+    recipes_sorted = sort_recipes(recipes, by="title")
 
+    allowed_titles = set(filter_recipes(recipes_sorted, args.max_persons))
+    recipes_kept = [r for r in recipes_sorted if r["title"] in allowed_titles]
 
-    # 2. Charger les recettes
-    recipes = read_recipes.read_recipes("recipes_data.json")
-       
-    # 3. Trier par titre
-    sorted_recipes = sort_list.sort_recipes(recipes, by="title")
+    start_date = parse_time(args.start).date()
+    meals = build_menu(recipes_kept, start_date)
+    save_menu(meals)
+print("Menu généré et sauvegardé avec succès !")
 
-    # 4. Filtrer par nombre de personnes
-    filtered_titles = filter_recipes.filter_recipes(sorted_recipes, args.max_persons)
-    filtered_recipes = [r for r in sorted_recipes if r['title'] in filtered_titles]
-
-    # 5. Construire le menu
-    meals = menu.build_menu(filtered_recipes, start_date)
-
-    # 6. Sauvegarder dans menu.txt
-    menu.save_menu(meals)
-    
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()
