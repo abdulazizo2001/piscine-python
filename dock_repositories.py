@@ -1,23 +1,19 @@
-import os
 import pickle
+import os
 from dock import SpaceDock
 
 class SpaceDockFileRepository:
     def __init__(self, filename: str):
         self.filename = filename
 
-    def save(self, dock: SpaceDock) -> None:
-        try:
-            with open(self.filename, 'wb') as f:
-                pickle.dump(dock, f)
-        except Exception as e:
-            raise RuntimeError(f"Failed to save dock: {str(e)}")
-
     def load(self) -> SpaceDock:
+        """Charge le SpaceDock depuis un fichier pickle. Si le fichier n'existe pas, retourne un dock vide."""
         if os.path.exists(self.filename):
-            try:
-                with open(self.filename, 'rb') as f:
-                    return pickle.load(f)
-            except Exception as e:
-                raise RuntimeError(f"Failed to load dock: {str(e)}")
+            with open(self.filename, "rb") as f:
+                return pickle.load(f)
         return SpaceDock()
+
+    def save(self, dock: SpaceDock):
+        """Sauvegarde le SpaceDock dans un fichier pickle."""
+        with open(self.filename, "wb") as f:
+            pickle.dump(dock, f)
