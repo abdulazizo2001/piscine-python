@@ -1,21 +1,11 @@
-from base_spaceships import Fighter, Battleship
-
-class Interceptor(Fighter):
+class Interceptor:
     metal_cost = 1000
     crystal_cost = 500
 
-class Bomber(Fighter):
+class Bomber:
     metal_cost = 2000
     crystal_cost = 1000
-
-class Destroyer(Battleship):
-    metal_cost = 3000
-    crystal_cost = 1500
-
-class Cruiser(Battleship):
-    metal_cost = 4000
-    crystal_cost = 2000
-
-class Frigate(Battleship):
+class Destroyer:
     metal_cost = 5000
-    crystal_cost = 2500
+    crystal_cost = 2500 
+    
