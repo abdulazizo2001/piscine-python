@@ -1,33 +1,21 @@
-from base_spaceships import Spaceship, Fighter, Battleship
+from base_spaceships import Fighter, Battleship
 
-class BattleshipKiller:
-    def fire_on(self, other: Spaceship):
-        damage = self.attack * 2 if isinstance(other, Battleship) else self.attack
-        other.take_damages(damage)
-        return other
+class Interceptor(Fighter):
+    metal_cost = 1000
+    crystal_cost = 500
 
-class FighterKiller:
-    def fire_on(self, other: Spaceship):
-        damage = self.attack * 2 if isinstance(other, Fighter) else self.attack
-        other.take_damages(damage)
-        return other
+class Bomber(Fighter):
+    metal_cost = 2000
+    crystal_cost = 1000
 
-class Interceptor(FighterKiller, Fighter):
-    def __init__(self):
-        super().__init__(attack=180, defense=1000)
-
-class Bomber(BattleshipKiller, Fighter):
-    def __init__(self):
-        super().__init__(attack=150, defense=2000)
+class Destroyer(Battleship):
+    metal_cost = 3000
+    crystal_cost = 1500
 
 class Cruiser(Battleship):
-    def __init__(self):
-        super().__init__(attack=800, defense=3000)
+    metal_cost = 4000
+    crystal_cost = 2000
 
-class Frigate(FighterKiller, Battleship):
-    def __init__(self):
-        super().__init__(attack=500, defense=2500)
-
-class Destroyer(BattleshipKiller, Battleship):
-    def __init__(self):
-        super().__init__(attack=650, defense=5000)
+class Frigate(Battleship):
+    metal_cost = 5000
+    crystal_cost = 2500

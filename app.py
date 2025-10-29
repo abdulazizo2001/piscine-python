@@ -1,61 +1,52 @@
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-from spaceships import Interceptor, Bomber, Cruiser, Frigate, Destroyer
+from ship_types import SHIP_TYPES
 from dock_repositories import SpaceDockFileRepository
-from dock import SpaceDock
-from ship_types import Battleship, Fighter
+from space_yard import SpaceYard
+from exceptions import ResourceError
 
 app = FastAPI()
-repo = SpaceDockFileRepository("fleets.pickle")
+PICKLE_FILE = "fleets.pickle"
+repo = SpaceDockFileRepository(PICKLE_FILE)
 
-SHIP_TYPES = {
-    "interceptor": Interceptor,
-    "bomber": Bomber,
-    "cruiser": Cruiser,
-    "frigate": Frigate,
-    "destroyer": Destroyer
-}
-
-class BuildShipsRequest(BaseModel):
+class ShipRequest(BaseModel):
     metal_stock: int
     crystal_stock: int
     fleet_name: str
-    ship_name: str
     quantity: int
-
-@app.post("/ship", status_code=201)
-def build_ships(req: BuildShipsRequest):
-    ship_cls = SHIP_TYPES.get(req.ship_name.lower())
-    if ship_cls is None:
-        raise HTTPException(status_code=404, detail="Unknown ship type")
-
-    cost = ship_cls.get_cost()
-    total_metal = cost["metal"] * req.quantity
-    total_crystal = cost["crystal"] * req.quantity
-
-    if req.metal_stock < total_metal or req.crystal_stock < total_crystal:
-        raise HTTPException(status_code=400, detail="Not enough resources")
-
-    dock = repo.load()
-    for _ in range(req.quantity):
-        dock.add_ship(req.fleet_name, ship_cls())
-    repo.save(dock)
-
-    return {"message": f"{req.quantity} {req.ship_name} added to fleet {req.fleet_name}"}
+    ship_name: str
 
 @app.get("/ship/fleet/{fleet_name}")
-def get_fleet_report(fleet_name: str):
+def get_fleet_status(fleet_name: str):
     dock = repo.load()
     fleet = dock.get_fleet(fleet_name)
+    if fleet is None or not hasattr(fleet, 'report'):
+        raise HTTPException(status_code=404, detail="Fleet not found")
+    return fleet.report
 
-    alive_battleships = sum(1 for s in fleet if isinstance(s, Battleship) and s.alive)
-    alive_fighters = sum(1 for s in fleet if isinstance(s, Fighter) and s.alive)
-    dead_battleships = sum(1 for s in fleet if isinstance(s, Battleship) and not s.alive)
-    dead_fighters = sum(1 for s in fleet if isinstance(s, Fighter) and not s.alive)
+@app.post("/ship", status_code=201)
+def build_ship(req: ShipRequest):
+    dock = repo.load()
+    ship_type = req.ship_name.lower()
 
-    return {
-        "alive_battleships": alive_battleships,
-        "alive_fighters": alive_fighters,
-        "dead_battleships": dead_battleships,
-        "dead_fighters": dead_fighters
-    }
+    if ship_type not in SHIP_TYPES:
+        raise HTTPException(status_code=404, detail="Invalid ship type")
+
+    ship_class = SHIP_TYPES[ship_type]
+    yard = SpaceYard(dock)
+
+    try:
+        yard.build_ship(
+            req.fleet_name,
+            ship_class,
+            req.quantity,
+            req.metal_stock,
+            req.crystal_stock
+        )
+        repo.save(dock)
+    except ResourceError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Unexpected error: {str(e)}")
+
+    return {"message": f"{req.quantity} {ship_type} ships added to {req.fleet_name}"}

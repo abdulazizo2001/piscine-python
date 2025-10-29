@@ -7,11 +7,17 @@ class SpaceDockFileRepository:
         self.filename = filename
 
     def save(self, dock: SpaceDock) -> None:
-        with open(self.filename, 'wb') as f:
-            pickle.dump(dock, f)
+        try:
+            with open(self.filename, 'wb') as f:
+                pickle.dump(dock, f)
+        except Exception as e:
+            raise RuntimeError(f"Failed to save dock: {str(e)}")
 
     def load(self) -> SpaceDock:
         if os.path.exists(self.filename):
-            with open(self.filename, 'rb') as f:
-                return pickle.load(f)
+            try:
+                with open(self.filename, 'rb') as f:
+                    return pickle.load(f)
+            except Exception as e:
+                raise RuntimeError(f"Failed to load dock: {str(e)}")
         return SpaceDock()
