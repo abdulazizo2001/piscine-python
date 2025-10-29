@@ -51,4 +51,3 @@ def get_ship_class_by_name(name: str) -> ShipEnum:
         return ShipEnum[name_lower]
     except KeyError:
         raise ValueError(f"Unknown ship type: {name}")
-return SHIP_CLASSES[name]  # <-- retourne directement la classe
