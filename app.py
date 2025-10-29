@@ -45,7 +45,6 @@ def build_ships(req: BuildShipsRequest):
 
     # Vérifier le type de vaisseau
     try:
-        ship_enum = get_ship_class_by_name(ship_name_normalized)
         ship_cls = get_ship_class_by_name(ship_name_normalized)  # retourne déjà la classe
 
     except ValueError:
