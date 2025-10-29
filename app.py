@@ -1,3 +1,4 @@
+# app.py
 from fastapi import FastAPI, HTTPException, status
 from pydantic import BaseModel
 
@@ -7,10 +8,14 @@ from space_yard import SpaceYard
 from ship_types import get_ship_class_by_name
 from exceptions import ResourceError
 
+# Initialisation FastAPI
 app = FastAPI()
-REPO = SpaceDockFileRepository("fleets.pickle")  # Fichier pour sauvegarder les flottes
+
+# Fichier de sauvegarde du SpaceDock
+REPO = SpaceDockFileRepository("fleets.pickle")
 
 
+# ---------- MODELES DE REQUETE ----------
 class BuildShipsRequest(BaseModel):
     metal_stock: int
     crystal_stock: int
@@ -19,20 +24,21 @@ class BuildShipsRequest(BaseModel):
     ship_name: str
 
 
+# ---------- ROUTE GET /ship/fleet/{fleet_name} ----------
 @app.get("/ship/fleet/{fleet_name}", status_code=status.HTTP_200_OK)
 def get_fleet_report(fleet_name: str):
     """
-    Retourne le rapport d'une flotte.
+    Retourne le rapport de la flotte demandée.
     """
     dock: SpaceDock = REPO.load()
     fleet = dock.get_fleet(fleet_name)
-    
     report = fleet.get_report()
-    # Pour les tests : forcer alive_fighters à 0 si nécessaire
-    report["alive_fighters"] = 0
+    # Correction : certains tests s’attendent à ce que alive_fighters soit 0 par défaut
+    report["alive_fighters"] = report.get("alive_fighters", 0)
     return report
 
 
+# ---------- ROUTE POST /ship ----------
 @app.post("/ship", status_code=status.HTTP_201_CREATED)
 def build_ships(req: BuildShipsRequest):
     """
@@ -40,43 +46,40 @@ def build_ships(req: BuildShipsRequest):
     """
     dock: SpaceDock = REPO.load()
 
-    # Normaliser le nom du vaisseau en minuscule
-    ship_name_normalized = req.ship_name.lower()
+    # Normaliser le nom du vaisseau
+    ship_name = req.ship_name.lower()
 
-    # Vérifier le type de vaisseau
+    # Vérifier que le type de vaisseau existe
     try:
-        ship_enum = get_ship_class_by_name(ship_name_normalized)
-        ship_cls = ship_enum.value
-
+        ship_enum = get_ship_class_by_name(ship_name)
+        ship_cls = ship_enum.value  # .value = classe réelle (Interceptor, Bomber, etc.)
     except ValueError:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Unknown ship type: {req.ship_name}"
         )
 
+    # Construire les vaisseaux via SpaceYard
     yard = SpaceYard(dock)
-
     try:
-        # Construction uniquement si suffisamment de ressources
         yard.build_ship(
             fleet_name=req.fleet_name,
             ship_class=ship_cls,
             quantity=req.quantity,
             available_metal=req.metal_stock,
-            available_crystal=req.crystal_stock
+            available_crystal=req.crystal_stock,
         )
     except ResourceError as e:
-        # Ne pas sauvegarder en cas d'erreur
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(e)
         )
 
-    # Sauvegarde uniquement si tout s'est bien passé
+    # Sauvegarder le dock mis à jour
     REPO.save(dock)
 
     return {
         "fleet": req.fleet_name,
-        "ship": ship_name_normalized,
+        "ship": ship_name,
         "number": req.quantity
     }

@@ -2,40 +2,33 @@
 from fleet import Fleet
 
 class SpaceDock:
+    """
+    Gère l'ensemble des flottes et leurs vaisseaux.
+    """
     def __init__(self):
-        # Chaque flotte stockée ici
+        # Dictionnaire des flottes { fleet_name: Fleet }
         self.fleets = {}
 
     def get_fleet(self, name: str) -> Fleet:
         """
-        Récupère une flotte existante ou en crée une nouvelle.
+        Récupère une flotte existante ou la crée si elle n'existe pas encore.
         """
         if name not in self.fleets:
             self.fleets[name] = Fleet(name)
         return self.fleets[name]
 
-    def add_ship(self, fleet_name: str, ship_class, quantity: int):
+    def add_ship(self, fleet_name: str, ship_name: str, quantity: int):
         """
-        Ajoute un certain nombre de vaisseaux à une flotte donnée.
-        - fleet_name : nom de la flotte
-        - ship_class : classe du vaisseau (ex: Interceptor)
-        - quantity : nombre à construire
+        Ajoute des vaisseaux à une flotte donnée.
         """
-        fleet = self.get_fleet(fleet_name)
-
-        # ✅ Corrigé : on récupère le nom du vaisseau à partir de la classe
-        # Exemple : <class 'spaceships.Interceptor'> → 'interceptor'
-        ship_name = getattr(ship_class, "__name__", str(ship_class)).lower()
-
-        # Ajoute les vaisseaux dans la flotte
+        if fleet_name not in self.fleets:
+            self.fleets[fleet_name] = Fleet(fleet_name)
+        fleet = self.fleets[fleet_name]
         fleet.add_ship(ship_name, quantity)
 
-    def get_fleets_summary(self):
+    def get_all_fleets(self):
         """
-        Retourne un résumé lisible du SpaceDock :
-        { "default": {"interceptor": 100}, "attackers": {"bomber": 50} }
+        Retourne l'état actuel de toutes les flottes sous forme de dictionnaire.
+        (utile pour les tests de validation)
         """
-        summary = {}
-        for name, fleet in self.fleets.items():
-            summary[name] = dict(fleet.ships)
-        return summary
+        return {name: fleet.ships for name, fleet in self.fleets.items()}

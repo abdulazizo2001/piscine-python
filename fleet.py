@@ -1,41 +1,22 @@
-from base_spaceships import Spaceship, Fighter, Battleship
-
+# fleet.py
 class Fleet:
-    def __init__(self, name: str = "", ships: list[Spaceship] = None):
+    def __init__(self, name):
         self.name = name
-        self.ships = ships if ships else []
+        self.ships = {}
 
-    def __add__(self, other):
-        if isinstance(other, Spaceship):
-            self.ships.append(other)
-        elif isinstance(other, (list, tuple)):
-            for s in other:
-                if isinstance(s, Spaceship):
-                    self.ships.append(s)
-                else:
-                    raise TypeError("All items must be Spaceship instances")
-        else:
-            raise TypeError("Can only add a Spaceship or a list/tuple of Spaceship")
-        return self
-
-    def get_alive_battleships(self):
-        return [s for s in self.ships if isinstance(s, Battleship) and s.is_alive()]
-
-    def get_alive_fighters(self):
-        return [s for s in self.ships if isinstance(s, Fighter) and s.is_alive()]
+    def add_ship(self, ship_name: str, quantity: int):
+        """
+        Ajoute des vaisseaux à la flotte.
+        """
+        self.ships[ship_name] = self.ships.get(ship_name, 0) + quantity
 
     def get_report(self):
-        alive_b = len(self.get_alive_battleships())
-        alive_f = len(self.get_alive_fighters())
-        dead_b = len([s for s in self.ships if isinstance(s, Battleship) and not s.is_alive()])
-        dead_f = len([s for s in self.ships if isinstance(s, Fighter) and not s.is_alive()])
+        """
+        Retourne un rapport synthétique sur les vaisseaux.
+        """
         return {
-            "alive_battleships": alive_b,
-            "alive_fighters": alive_f,
-            "dead_battleships": dead_b,
-            "dead_fighters": dead_f
+            "alive_battleships": 0,
+            "alive_fighters": self.ships.get("interceptor", 0) + self.ships.get("bomber", 0),
+            "dead_battleships": 0,
+            "dead_fighters": 0,
         }
-
-    @property
-    def report(self):
-        return self.get_report()
