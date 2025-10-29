@@ -27,6 +27,8 @@ def get_fleet_status(fleet_name: str):
 @app.post("/ship", status_code=201)
 def build_ship(req: ShipRequest):
     dock = repo.load()
+    if "default" not in dock.fleets:
+        dock.fleets["default"] = Fleet(name="default")
     ship_type = req.ship_name.lower()
 
     if ship_type not in SHIP_TYPES:
