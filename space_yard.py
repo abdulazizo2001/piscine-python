@@ -17,3 +17,10 @@ class SpaceYard:
         fleet = self.dock.get_fleet(fleet_name)
         ship_name = ship_class.__name__.lower()
         fleet.add_ship(ship_name, quantity)
+        # DEBUG
+        print(f"DEBUG - Adding ship: fleet={fleet_name}, ship_name={ship_name}, quantity={quantity}")
+        print(f"DEBUG - Before add_ship: fleet.ships = {dict(fleet.ships)}")
+        
+        fleet.add_ship(ship_name, quantity)
+        
+        print(f"DEBUG - After add_ship: fleet.ships = {dict(fleet.ships)}")
