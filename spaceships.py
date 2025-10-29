@@ -1,6 +1,5 @@
 from base_spaceships import Spaceship, Fighter, Battleship
 
-# Bonus vs types
 class BattleshipKiller:
     def fire_on(self, other: Spaceship):
         damage = self.attack * 2 if isinstance(other, Battleship) else self.attack
@@ -13,7 +12,6 @@ class FighterKiller:
         other.take_damages(damage)
         return other
 
-# ======= Classes de vaisseaux =======
 class Interceptor(FighterKiller, Fighter):
     def __init__(self):
         super().__init__(attack=180, defense=1000)

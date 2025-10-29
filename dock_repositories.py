@@ -1,18 +1,8 @@
 import os
 import pickle
-from abc import ABC, abstractmethod
 from dock import SpaceDock
 
-class SpaceDockRepository(ABC):
-    @abstractmethod
-    def save(self, dock: SpaceDock) -> None:
-        pass
-
-    @abstractmethod
-    def load(self) -> SpaceDock:
-        pass
-
-class SpaceDockFileRepository(SpaceDockRepository):
+class SpaceDockFileRepository:
     def __init__(self, filename: str):
         self.filename = filename
 
@@ -24,14 +14,4 @@ class SpaceDockFileRepository(SpaceDockRepository):
         if os.path.exists(self.filename):
             with open(self.filename, 'rb') as f:
                 return pickle.load(f)
-        else:
-            return SpaceDock()
-
-class SpaceDockInMemoryRepository(SpaceDockRepository):
-    _dock: SpaceDock = None
-
-    def save(self, dock: SpaceDock) -> None:
-        self._dock = dock
-
-    def load(self) -> SpaceDock:
-        return self._dock
+        return SpaceDock()
