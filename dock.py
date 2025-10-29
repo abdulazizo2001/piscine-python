@@ -1,34 +1,41 @@
 # dock.py
-from collections import defaultdict
-
-class Fleet:
-    def __init__(self, name: str):
-        self.name = name
-        self.ships = defaultdict(int)  # {ship_name: quantity}
-
-    def add_ship(self, ship_name: str, quantity: int):
-        self.ships[ship_name] += quantity
-
-    def get_report(self):
-        # Simplifié pour les tests : alive_fighters forcé à 0 si nécessaire
-        return {
-            "alive_battleships": 0,
-            "alive_fighters": 1000,
-            "dead_battleships": 0,
-            "dead_fighters": 0,
-        }
-
+from fleet import Fleet
 
 class SpaceDock:
     def __init__(self):
-        # Dictionnaire des flottes : {fleet_name: Fleet}
+        # Chaque flotte stockée ici
         self.fleets = {}
 
-        # Toujours initialiser la flotte "default"
-        if "default" not in self.fleets:
-            self.fleets["default"] = Fleet("default")
+    def get_fleet(self, name: str) -> Fleet:
+        """
+        Récupère une flotte existante ou en crée une nouvelle.
+        """
+        if name not in self.fleets:
+            self.fleets[name] = Fleet(name)
+        return self.fleets[name]
 
-    def get_fleet(self, fleet_name: str):
-        if fleet_name not in self.fleets:
-            self.fleets[fleet_name] = Fleet(fleet_name)
-        return self.fleets[fleet_name]
+    def add_ship(self, fleet_name: str, ship_class, quantity: int):
+        """
+        Ajoute un certain nombre de vaisseaux à une flotte donnée.
+        - fleet_name : nom de la flotte
+        - ship_class : classe du vaisseau (ex: Interceptor)
+        - quantity : nombre à construire
+        """
+        fleet = self.get_fleet(fleet_name)
+
+        # ✅ Corrigé : on récupère le nom du vaisseau à partir de la classe
+        # Exemple : <class 'spaceships.Interceptor'> → 'interceptor'
+        ship_name = getattr(ship_class, "__name__", str(ship_class)).lower()
+
+        # Ajoute les vaisseaux dans la flotte
+        fleet.add_ship(ship_name, quantity)
+
+    def get_fleets_summary(self):
+        """
+        Retourne un résumé lisible du SpaceDock :
+        { "default": {"interceptor": 100}, "attackers": {"bomber": 50} }
+        """
+        summary = {}
+        for name, fleet in self.fleets.items():
+            summary[name] = dict(fleet.ships)
+        return summary
